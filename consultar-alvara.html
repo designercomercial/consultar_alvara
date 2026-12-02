@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083344">
+<title>Consultar alvará sanitário · Vigilância Sanitária</title>
+
+<!-- ======================================================================
+     PARTE 1 · ESTILOS (todas as cores em variáveis no :root)
+     ====================================================================== -->
+<style>
+  :root {
+    /* Marca */
+    --cor-marca: #155E75;
+    --cor-marca-apoio: #0E7490;
+    --cor-cabecalho: #083344;
+    --cor-marca-suave: #E6F1F4;
+
+    /* Superfícies */
+    --cor-fundo: #F8FAFC;
+    --cor-fundo-secundario: #F1F5F9;
+    --cor-cartao: #FFFFFF;
+    --cor-borda: #E2E8F0;
+    --cor-borda-forte: #CBD5E1;
+
+    /* Texto */
+    --cor-texto: #0F3D4A;
+    --cor-texto-secundario: #475569;
+    --cor-texto-invertido: #FFFFFF;
+
+    /* Status */
+    --cor-valido: #15803D;
+    --cor-valido-fundo: #DCFCE7;
+    --cor-alerta: #A16207;
+    --cor-alerta-fundo: #FEF9C3;
+    --cor-erro: #B91C1C;
+    --cor-erro-fundo: #FEE2E2;
+    --cor-neutro: #475569;
+    --cor-neutro-fundo: #F1F5F9;
+
+    /* Foco e skeleton */
+    --cor-foco: #0E7490;
+    --cor-skeleton: #E2E8F0;
+
+    /* Medidas */
+    --raio: 12px;
+    --raio-pequeno: 8px;
+    --altura-controle: 48px;
+    --largura-max: 480px;
+    --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--fonte);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  [hidden] { display: none !important; }
+  svg { flex-shrink: 0; }
+
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 2px;
+    border-radius: var(--raio-pequeno);
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- 1. Topo ---------- */
+  .faixa-topo {
+    background: var(--cor-cabecalho);
+    color: var(--cor-texto-invertido);
+    padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .faixa-topo__conteudo {
+    max-width: var(--largura-max);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ---------- Layout ---------- */
+  .conteudo {
+    flex: 1;
+    width: 100%;
+    max-width: var(--largura-max);
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+  }
+
+  /* ---------- 2. Busca ---------- */
+  .titulo {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0 0 4px;
+  }
+  .apoio {
+    margin: 0 0 20px;
+    color: var(--cor-texto-secundario);
+  }
+  .rotulo {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .campo {
+    width: 100%;
+    min-height: var(--altura-controle);
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 16px; /* evita zoom no iOS */
+    color: var(--cor-texto);
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda-forte);
+    border-radius: var(--raio-pequeno);
+    transition: border-color .15s;
+  }
+  .campo::placeholder { color: var(--cor-texto-secundario); opacity: .8; }
+  .campo:focus-visible { outline-offset: 0; border-color: var(--cor-foco); }
+  .campo[aria-invalid="true"] { border-color: var(--cor-erro); }
+
+  .msg-campo {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--cor-erro);
+  }
+  .msg-campo svg { margin-top: 2px; }
+
+  .acoes-busca {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  /* ---------- Botões ---------- */
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--altura-controle);
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: var(--raio-pequeno);
+    border: 1px solid transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s, border-color .15s;
+  }
+  .botao--primario { background: var(--cor-marca); color: var(--cor-texto-invertido); }
+  .botao--primario:hover { background: var(--cor-marca-apoio); }
+  .botao--secundario {
+    background: var(--cor-cartao);
+    color: var(--cor-marca);
+    border-color: var(--cor-marca);
+  }
+  .botao--secundario:hover { background: var(--cor-marca-suave); }
+  .botao--discreto {
+    background: transparent;
+    color: var(--cor-marca);
+    border-color: var(--cor-borda-forte);
+  }
+  .botao--discreto:hover { background: var(--cor-fundo-secundario); }
+  .botao:disabled { opacity: .65; cursor: not-allowed; }
+  .botao--primario:disabled:hover { background: var(--cor-marca); }
+
+  /* ---------- Estado inicial ---------- */
+  .inicial {
+    margin-top: 32px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--cor-texto-secundario);
+  }
+  .inicial svg { display: block; margin: 0 auto 16px; }
+  .inicial p { margin: 0 auto; max-width: 300px; font-size: 15px; }
+
+  /* ---------- 3. Resultado ---------- */
+  .area-resultado { margin-top: 28px; }
+
+  .cartao {
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+  }
+
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  .status__icone {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--cor-cartao);
+    flex-shrink: 0;
+  }
+  .status__titulo {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  /* Recebe foco só para leitores de tela anunciarem o resultado; não é interativo */
+  .status__titulo:focus, .status__titulo:focus-visible { outline: none; }
+  .status__texto {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--cor-texto);
+  }
+
+  .status--valido   { background: var(--cor-valido-fundo); }
+  .status--valido   .status__icone, .status--valido   .status__titulo { color: var(--cor-valido); }
+  .status--alerta   { background: var(--cor-alerta-fundo); }
+  .status--alerta   .status__icone, .status--alerta   .status__titulo { color: var(--cor-alerta); }
+  .status--erro     { background: var(--cor-erro-fundo); }
+  .status--erro     .status__icone, .status--erro     .status__titulo { color: var(--cor-erro); }
+  .status--neutro   { background: var(--cor-neutro-fundo); }
+  .status--neutro   .status__icone, .status--neutro   .status__titulo { color: var(--cor-neutro); }
+
+  .dados { padding: 18px 16px 4px; }
+  .dados__nome {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .dados__razao {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+  }
+  .lista-dados {
+    margin: 16px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+  .lista-dados > div {
+    grid-column: 1 / -1;
+    padding: 12px 0;
+    border-top: 1px solid var(--cor-borda);
+  }
+  .lista-dados > div.meia { grid-column: auto; }
+  .lista-dados dt {
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 2px;
+  }
+  .lista-dados dd {
+    margin: 0;
+    font-size: 16px;
+    word-break: break-word;
+  }
+  .mono { font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+  /* Telas estreitas: CNPJ mascarado não cabe em meia coluna */
+  @media (max-width: 359px) {
+    .lista-dados > div.meia { grid-column: 1 / -1; }
+  }
+
+  .cartao__rodape {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    background: var(--cor-fundo-secundario);
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .acoes-resultado {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  /* ---------- Skeleton ---------- */
+  .skeleton .status { background: var(--cor-fundo-secundario); }
+  .sk {
+    background: var(--cor-skeleton);
+    border-radius: 6px;
+    animation: pulsar 1.2s ease-in-out infinite;
+  }
+  .sk--circulo { width: 56px; height: 56px; border-radius: 50%; }
+  .sk--linha { height: 14px; margin-bottom: 10px; }
+  .sk--titulo { height: 22px; margin-bottom: 10px; }
+  @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background: var(--cor-cabecalho);
+    color: var(--cor-texto-invertido);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 20;
+  }
+  .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 4. Rodapé ---------- */
+  .rodape {
+    width: 100%;
+    max-width: var(--largura-max);
+    margin: 0 auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+    border-top: 1px solid var(--cor-borda);
+  }
+  .rodape p { margin: 0; }
+
+  /* ---------- Painel de demonstração (remover em produção) ---------- */
+  .demo {
+    width: 100%;
+    max-width: var(--largura-max);
+    margin: 0 auto 24px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .demo details {
+    border: 1px dashed var(--cor-borda-forte);
+    border-radius: var(--raio);
+    background: var(--cor-cartao);
+  }
+  .demo summary {
+    min-height: var(--altura-controle);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+  }
+  .demo__corpo { padding: 0 16px 16px; }
+  .demo__corpo p { margin: 0 0 10px; color: var(--cor-texto-secundario); }
+  .demo__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .demo__grade .botao { font-size: 14px; font-weight: 500; padding: 8px 10px; }
+  .demo__grade .largo { grid-column: 1 / -1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. Topo (só no navegador comum) -->
+  <header class="faixa-topo" id="faixaTopo" hidden>
+    <div class="faixa-topo__conteudo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/></svg>
+      <span>Vigilância Sanitária · Consulta pública de alvará</span>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <!-- 2. Busca -->
+    <section aria-labelledby="tituloPagina">
+      <h1 class="titulo" id="tituloPagina">Consultar alvará sanitário</h1>
+      <p class="apoio">Confira se um estabelecimento tem alvará válido.</p>
+
+      <form id="formBusca" novalidate>
+        <label class="rotulo" for="campoTermo">Número do alvará ou CNPJ</label>
+        <input class="campo" id="campoTermo" name="termo" type="text"
+               inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               placeholder="Ex.: ALV-2026-0418 ou 12.345.678/0001-90"
+               aria-describedby="msgCampo" maxlength="20">
+        <p class="msg-campo" id="msgCampo" role="alert" hidden></p>
+
+        <div class="acoes-busca">
+          <button class="botao botao--primario" id="botaoConsultar" type="submit"></button>
+          <button class="botao botao--secundario" id="botaoEscanear" type="button" hidden></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Estado inicial -->
+    <section class="inicial" id="estadoInicial" aria-hidden="false">
+      <svg width="120" height="132" viewBox="0 0 120 132" fill="none" aria-hidden="true">
+        <path d="M60 6l46 18v34c0 30-19.5 55-46 66C33.5 113 14 88 14 58V24L60 6z" fill="var(--cor-marca-suave)" stroke="var(--cor-marca)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M60 22l32 12.5V58c0 21-13.2 39-32 47-18.8-8-32-26-32-47V34.5L60 22z" fill="var(--cor-cartao)" stroke="var(--cor-marca-apoio)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M44 62l11 11 22-24" stroke="var(--cor-marca)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p id="textoInicial">Digite o número impresso no alvará ou o CNPJ do estabelecimento.</p>
+    </section>
+
+    <!-- 3. Resultado -->
+    <section class="area-resultado" id="areaResultado" aria-live="polite" aria-busy="false" hidden></section>
+  </main>
+
+  <!-- 4. Rodapé -->
+  <footer class="rodape">
+    <p>Consulta pública da Vigilância Sanitária. As informações são atualizadas pelo sistema da VISA.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================================================================
+       PAINEL DE DEMONSTRAÇÃO · remover em produção
+       (apague este bloco <div class="demo"> e o script "DEMO" no fim do arquivo)
+       ================================================================== -->
+  <div class="demo" id="painelDemo">
+    <details>
+      <summary>Painel de demonstração</summary>
+      <div class="demo__corpo">
+        <p>Preenche o campo com um exemplo e consulta.</p>
+        <div class="demo__grade">
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2026-0418">Válido</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2025-1377">Vence em breve</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2025-0981">Vencido</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2026-0099">Suspenso</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2024-0555">Cancelado</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="ALV-2026-9999">Não encontrado</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="34567890000112">Por CNPJ (sem pontuação)</button>
+          <button class="botao botao--discreto" type="button" data-exemplo="">Campo vazio</button>
+          <button class="botao botao--discreto largo" type="button" id="demoErro">Simular erro de conexão</button>
+          <button class="botao botao--discreto largo" type="button" id="demoApp">Ver como dentro do app SASI</button>
+          <button class="botao botao--discreto largo" type="button" id="demoUrl">Abrir com ?alvara=ALV-2026-0418</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+<!-- ======================================================================
+     PARTE 2 · DADOS E FUNÇÃO DE CONSULTA (trocar pela API real)
+     ====================================================================== -->
+<script>
+  /*
+   * Contrato esperado da API:
+   *   consultarAlvara(termo) -> Promise<
+   *     { encontrado: false, consultadoEm: ISOString } |
+   *     { encontrado: true,  consultadoEm: ISOString, alvara: {
+   *         numero, nomeFantasia, razaoSocial, cnpj (só dígitos), atividade,
+   *         endereco, bairro, risco ('baixo'|'medio'|'alto'),
+   *         emissao ('AAAA-MM-DD'), validade ('AAAA-MM-DD'),
+   *         situacao ('ativo'|'suspenso'|'cancelado') } }
+   *   >
+   *   Em falha de rede, a promessa é rejeitada (throw).
+   *   A API nunca devolve CPF, telefone ou e-mail do responsável.
+   */
+
+  // Data de referência da simulação. A API real devolve a data e hora do servidor.
+  const DATA_SIMULADA = '2026-12-02';
+
+  const ALVARAS_SIMULADOS = [
+    {
+      numero: 'ALV-2026-0418', nomeFantasia: 'Panificadora Pão Dourado', razaoSocial: 'Pão Dourado Alimentos Ltda',
+      cnpj: '12345678000190', atividade: 'Fabricação de produtos de panificação',
+      endereco: 'Av. Sete de Setembro, 1210', bairro: 'Centro', risco: 'alto',
+      emissao: '2026-03-15', validade: '2027-03-15', situacao: 'ativo'
+    },
+    {
+      numero: 'ALV-2025-1377', nomeFantasia: 'Café Madeira', razaoSocial: 'Madeira Cafeteria e Restaurante Ltda',
+      cnpj: '34567890000112', atividade: 'Restaurantes e similares',
+      endereco: 'Rua José de Alencar, 88', bairro: 'Arigolândia', risco: 'medio',
+      emissao: '2025-12-12', validade: '2026-12-12', situacao: 'ativo'
+    },
+    {
+      numero: 'ALV-2025-0981', nomeFantasia: 'Farmácia Bem Viver', razaoSocial: 'Bem Viver Drogaria Ltda',
+      cnpj: '23456789000101', atividade: 'Comércio varejista de medicamentos',
+      endereco: 'Rua Dom Pedro II, 455', bairro: 'Caiari', risco: 'medio',
+      emissao: '2025-11-01', validade: '2026-11-01', situacao: 'ativo'
+    },
+    {
+      numero: 'ALV-2026-0099', nomeFantasia: 'Açougue Boi Gordo', razaoSocial: 'Boi Gordo Comércio de Carnes Ltda',
+      cnpj: '90123456000178', atividade: 'Comércio varejista de carnes',
+      endereco: 'Rua Elias Gorayeb, 640', bairro: 'Liberdade', risco: 'alto',
+      emissao: '2026-01-20', validade: '2027-01-20', situacao: 'suspenso'
+    },
+    {
+      // Exemplo extra para demonstrar o estado "cancelado"
+      numero: 'ALV-2024-0555', nomeFantasia: 'Lanchonete Esquina', razaoSocial: 'Esquina Lanches Ltda',
+      cnpj: '45678901000123', atividade: 'Lanchonetes, casas de chá e de sucos',
+      endereco: 'Rua Getúlio Vargas, 302', bairro: 'São Cristóvão', risco: 'baixo',
+      emissao: '2024-06-10', validade: '2027-06-10', situacao: 'cancelado'
+    }
+  ];
+
+  // Controle de demonstração: quando true, a próxima consulta falha como erro de rede.
+  let simularErroNaProxima = false;
+
+  function esperar(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function consultarAlvara(termo) {
+    await esperar(900); // latência simulada
+
+    if (simularErroNaProxima) {
+      simularErroNaProxima = false;
+      throw new Error('Falha de rede simulada');
+    }
+
+    const agora = new Date();
+    const [a, m, d] = DATA_SIMULADA.split('-').map(Number);
+    const consultadoEm = new Date(a, m - 1, d, agora.getHours(), agora.getMinutes()).toISOString();
+
+    const somenteDigitos = String(termo).replace(/\D/g, '');
+    const ehCnpj = /^\d{14}$/.test(somenteDigitos) && !/[a-z]/i.test(termo);
+    const numero = String(termo).trim().toUpperCase();
+
+    const alvara = ALVARAS_SIMULADOS.find(item =>
+      ehCnpj ? item.cnpj === somenteDigitos : item.numero === numero
+    );
+
+    return alvara
+      ? { encontrado: true, consultadoEm, alvara: { ...alvara } }
+      : { encontrado: false, consultadoEm };
+  }
+</script>
+
+<!-- ======================================================================
+     PARTE 3 · TELAS E LÓGICA
+     ====================================================================== -->
+<script>
+  /* ---------- Ícones (SVG inline, traço simples) ---------- */
+  const ICONES = {
+    busca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    escanear: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+    escudoCheck: '<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    escudoRelogio: '<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M12 8v4l2.5 1.5"/>',
+    calendarioX: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 13.5l4 4M14 13.5l-4 4"/>',
+    pausa: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+    proibido: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    buscaX: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 8.5l5 5M13.5 8.5l-5 5"/>',
+    semConexao: '<path d="M2 8.5a15 15 0 0 1 4.5-2.7M10 5.05A15 15 0 0 1 22 8.5M5 12a10 10 0 0 1 3.5-2M13 9.3A10 10 0 0 1 19 12M8.5 15.5a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/>',
+    copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    atualizar: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',
+    alerta: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  function icone(nome, tamanho = 20, traco = 2) {
+    return `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${traco}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nome]}</svg>`;
+  }
+
+  /* ---------- Referências ---------- */
+  const el = {
+    faixaTopo: document.getElementById('faixaTopo'),
+    form: document.getElementById('formBusca'),
+    campo: document.getElementById('campoTermo'),
+    msgCampo: document.getElementById('msgCampo'),
+    botaoConsultar: document.getElementById('botaoConsultar'),
+    botaoEscanear: document.getElementById('botaoEscanear'),
+    inicial: document.getElementById('estadoInicial'),
+    textoInicial: document.getElementById('textoInicial'),
+    resultado: document.getElementById('areaResultado'),
+    toast: document.getElementById('toast')
+  };
+
+  const estado = { ultimoTermo: '', consultando: false, ultimoResultado: null, idConsulta: 0 };
+
+  /* ---------- Utilitários de formato ---------- */
+  const escaparHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function mascararCnpjDigitando(valor) {
+    const d = valor.replace(/\D/g, '').slice(0, 14);
+    let r = d.slice(0, 2);
+    if (d.length > 2) r += '.' + d.slice(2, 5);
+    if (d.length > 5) r += '.' + d.slice(5, 8);
+    if (d.length > 8) r += '/' + d.slice(8, 12);
+    if (d.length > 12) r += '-' + d.slice(12, 14);
+    return r;
+  }
+  function cnpjParcial(d) { // 12.345.678/****-90
+    return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/****-${d.slice(12, 14)}`;
+  }
+  function dataLocal(iso) { const [a, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d); }
+  function formatarData(isoData) { const [a, m, d] = isoData.split('-'); return `${d}/${m}/${a}`; }
+  function formatarDataHora(iso) {
+    const dt = new Date(iso);
+    const p = n => String(n).padStart(2, '0');
+    return `${p(dt.getDate())}/${p(dt.getMonth() + 1)}/${dt.getFullYear()} às ${p(dt.getHours())}:${p(dt.getMinutes())}`;
+  }
+  const RISCO = { baixo: 'Baixo', medio: 'Médio', alto: 'Alto' };
+
+  /* ---------- Normalização e validação ---------- */
+  // Devolve { tipo: 'alvara'|'cnpj', valor } ou { erro: 'mensagem' }
+  function interpretarTermo(bruto) {
+    const texto = String(bruto || '').trim();
+    if (!texto) return { erro: 'Digite o número do alvará ou o CNPJ.' };
+
+    const alv = texto.toUpperCase().replace(/\s+/g, '').match(/^ALV-?(\d{4})-?(\d{4})$/);
+    if (alv) return { tipo: 'alvara', valor: `ALV-${alv[1]}-${alv[2]}` };
+
+    if (!/[a-z]/i.test(texto)) {
+      const d = texto.replace(/\D/g, '');
+      if (d.length === 14) return { tipo: 'cnpj', valor: d };
+      return { erro: 'O CNPJ precisa ter 14 números. Confira o que foi digitado.' };
+    }
+    return { erro: 'Formato inválido. Use o número do alvará (ex.: ALV-2026-0418) ou o CNPJ.' };
+  }
+
+  function mostrarErroCampo(msg) {
+    el.msgCampo.innerHTML = `${icone('alerta', 16)}<span>${escaparHtml(msg)}</span>`;
+    el.msgCampo.hidden = false;
+    el.campo.setAttribute('aria-invalid', 'true');
+  }
+  function limparErroCampo() {
+    el.msgCampo.hidden = true;
+    el.msgCampo.textContent = '';
+    el.campo.removeAttribute('aria-invalid');
+  }
+
+  /* ---------- Status ---------- */
+  function calcularStatus(alvara, consultadoEm) {
+    if (alvara.situacao === 'suspenso') return {
+      tom: 'erro', icone: 'pausa', titulo: 'Alvará suspenso',
+      texto: 'O alvará está suspenso pela Vigilância Sanitária. O estabelecimento não pode funcionar até se regularizar.'
+    };
+    if (alvara.situacao === 'cancelado') return {
+      tom: 'erro', icone: 'proibido', titulo: 'Alvará cancelado',
+      texto: 'Este alvará foi cancelado e não tem mais validade.'
+    };
+
+    const dias = Math.round((dataLocal(alvara.validade) - dataLocal(consultadoEm)) / 86400000);
+    if (dias < 0) return {
+      tom: 'erro', icone: 'calendarioX', titulo: 'Alvará vencido',
+      texto: `A validade terminou em ${formatarData(alvara.validade)}. O estabelecimento precisa renovar o alvará.`
+    };
+    if (dias <= 30) {
+      const prazo = dias === 0 ? 'vence hoje' : dias === 1 ? 'vence em 1 dia' : `vence em ${dias} dias`;
+      return {
+        tom: 'alerta', icone: 'escudoRelogio', titulo: `Alvará válido · ${prazo}`,
+        texto: `O alvará vale até ${formatarData(alvara.validade)}. Depois dessa data, precisa ser renovado.`
+      };
+    }
+    return {
+      tom: 'valido', icone: 'escudoCheck', titulo: 'Alvará válido',
+      texto: 'Este estabelecimento tem alvará sanitário válido.'
+    };
+  }
+
+  /* ---------- Telas ---------- */
+  function definirBotaoConsultar(carregando) {
+    el.botaoConsultar.disabled = carregando;
+    el.botaoConsultar.innerHTML = carregando
+      ? `<span>Consultando…</span>`
+      : `${icone('busca')}<span>Consultar</span>`;
+  }
+
+  function mostrarInicial() {
+    el.resultado.hidden = true;
+    el.resultado.innerHTML = '';
+    el.inicial.hidden = false;
+  }
+
+  function telaSkeleton() {
+    el.inicial.hidden = true;
+    el.resultado.hidden = false;
+    el.resultado.setAttribute('aria-busy', 'true');
+    el.resultado.innerHTML = `
+      <span class="sr-only">Consultando alvará…</span>
+      <div class="cartao skeleton" aria-hidden="true">
+        <div class="status">
+          <div class="sk sk--circulo"></div>
+          <div style="flex:1;padding-top:6px">
+            <div class="sk sk--titulo" style="width:70%"></div>
+            <div class="sk sk--linha" style="width:90%"></div>
+          </div>
+        </div>
+        <div class="dados" style="padding-bottom:16px">
+          <div class="sk sk--titulo" style="width:60%"></div>
+          <div class="sk sk--linha" style="width:45%;margin-bottom:22px"></div>
+          <div class="sk sk--linha" style="width:35%"></div>
+          <div class="sk sk--linha" style="width:80%;margin-bottom:22px"></div>
+          <div class="sk sk--linha" style="width:30%"></div>
+          <div class="sk sk--linha" style="width:75%"></div>
+        </div>
+      </div>`;
+  }
+
+  function cabecalhoStatus(s) {
+    return `
+      <div class="status status--${s.tom}">
+        <div class="status__icone">${icone(s.icone, 32, 2)}</div>
+        <div>
+          <h2 class="status__titulo" id="tituloResultado" tabindex="-1">${escaparHtml(s.titulo)}</h2>
+          <p class="status__texto">${escaparHtml(s.texto)}</p>
+        </div>
+      </div>`;
+  }
+
+  function rodapeCartao(consultadoEm) {
+    return `<div class="cartao__rodape">${icone('relogio', 16)}<span>Consultado em ${formatarDataHora(consultadoEm)}</span></div>`;
+  }
+
+  function telaEncontrado(r) {
+    const a = r.alvara;
+    const s = calcularStatus(a, r.consultadoEm);
+    const linha = (rotulo, valor, extra = '') => `<div class="${extra}"><dt>${rotulo}</dt><dd>${valor}</dd></div>`;
+    return `
+      <article class="cartao" aria-labelledby="tituloResultado">
+        ${cabecalhoStatus(s)}
+        <div class="dados">
+          <p class="dados__nome">${escaparHtml(a.nomeFantasia)}</p>
+          <p class="dados__razao">${escaparHtml(a.razaoSocial)}</p>
+          <dl class="lista-dados">
+            ${linha('Número do alvará', `<span class="mono">${escaparHtml(a.numero)}</span>`, 'meia')}
+            ${linha('CNPJ', `<span class="mono">${cnpjParcial(a.cnpj)}</span>`, 'meia')}
+            ${linha('Atividade', escaparHtml(a.atividade))}
+            ${linha('Endereço', `${escaparHtml(a.endereco)}<br>${escaparHtml(a.bairro)}`)}
+            ${linha('Grau de risco', RISCO[a.risco] || '—')}
+            ${linha('Emissão', `<span class="mono">${formatarData(a.emissao)}</span>`, 'meia')}
+            ${linha('Validade', `<span class="mono">${formatarData(a.validade)}</span>`, 'meia')}
+          </dl>
+        </div>
+        ${rodapeCartao(r.consultadoEm)}
+      </article>
+      <div class="acoes-resultado">
+        <button class="botao botao--secundario" type="button" data-acao="nova">${icone('busca')}<span>Nova consulta</span></button>
+        <button class="botao botao--discreto" type="button" data-acao="copiar">${icone('copiar')}<span>Copiar link desta consulta</span></button>
+      </div>`;
+  }
+
+  function telaNaoEncontrado(r) {
+    const s = {
+      tom: 'neutro', icone: 'buscaX', titulo: 'Alvará não encontrado',
+      texto: 'Confira o número digitado. Se o estabelecimento estiver funcionando sem alvará, você pode fazer uma denúncia à Vigilância Sanitária.'
+    };
+    return `
+      <article class="cartao" aria-labelledby="tituloResultado">
+        ${cabecalhoStatus(s)}
+        ${rodapeCartao(r.consultadoEm)}
+      </article>
+      <div class="acoes-resultado">
+        <button class="botao botao--secundario" type="button" data-acao="nova">${icone('busca')}<span>Nova consulta</span></button>
+      </div>`;
+  }
+
+  function telaErroConexao() {
+    const s = {
+      tom: 'neutro', icone: 'semConexao', titulo: 'Sem conexão',
+      texto: 'Não foi possível consultar agora. Verifique sua conexão e tente de novo.'
+    };
+    return `
+      <article class="cartao" aria-labelledby="tituloResultado">
+        ${cabecalhoStatus(s)}
+      </article>
+      <div class="acoes-resultado">
+        <button class="botao botao--primario" type="button" data-acao="tentar">${icone('atualizar')}<span>Tentar de novo</span></button>
+        <button class="botao botao--discreto" type="button" data-acao="nova">Nova consulta</button>
+      </div>`;
+  }
+
+  /* ---------- URL ---------- */
+  function urlDaConsulta(chave, valor) {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    if (chave) url.searchParams.set(chave, valor);
+    return url.toString();
+  }
+  function atualizarUrl(chave, valor) {
+    try { history.replaceState(null, '', urlDaConsulta(chave, valor)); } catch (e) { /* file:// em alguns navegadores */ }
+  }
+
+  /* ---------- Fluxo de consulta ---------- */
+  async function executarConsulta(termoBruto, { moverFoco = true } = {}) {
+    if (estado.consultando) return;
+    limparErroCampo();
+
+    const t = interpretarTermo(termoBruto);
+    if (t.erro) {
+      mostrarErroCampo(t.erro);
+      el.campo.focus();
+      return;
+    }
+
+    estado.consultando = true;
+    estado.ultimoTermo = t.valor;
+    const id = ++estado.idConsulta;
+    definirBotaoConsultar(true);
+    telaSkeleton();
+
+    let html;
+    try {
+      const r = await consultarAlvara(t.valor);
+      if (id !== estado.idConsulta) return; // consulta descartada (ex.: "Nova consulta" no meio)
+      estado.ultimoResultado = r;
+      if (r.encontrado) {
+        html = telaEncontrado(r);
+        atualizarUrl('alvara', r.alvara.numero);
+      } else {
+        html = telaNaoEncontrado(r);
+        atualizarUrl(t.tipo === 'cnpj' ? 'cnpj' : 'alvara', t.valor);
+      }
+    } catch (e) {
+      if (id !== estado.idConsulta) return;
+      estado.ultimoResultado = null;
+      html = telaErroConexao();
+    } finally {
+      if (id === estado.idConsulta) {
+        estado.consultando = false;
+        definirBotaoConsultar(false);
+      }
+    }
+
+    el.resultado.setAttribute('aria-busy', 'false');
+    el.resultado.innerHTML = html;
+    if (moverFoco) {
+      const titulo = document.getElementById('tituloResultado');
+      if (titulo) titulo.focus({ preventScroll: false });
+    }
+  }
+
+  function novaConsulta() {
+    estado.idConsulta++;           // descarta consulta pendente
+    estado.consultando = false;
+    estado.ultimoResultado = null;
+    definirBotaoConsultar(false);
+    el.campo.value = '';
+    limparErroCampo();
+    mostrarInicial();
+    atualizarUrl(null);
+    window.scrollTo({ top: 0 });
+    el.campo.focus();
+  }
+
+  async function copiarLink() {
+    const r = estado.ultimoResultado;
+    if (!r || !r.encontrado) return;
+    const link = urlDaConsulta('alvara', r.alvara.numero);
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      ok = true;
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.value = link;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      area.remove();
+    }
+    mostrarToast(ok ? 'Link copiado' : 'Não foi possível copiar o link', ok);
+  }
+
+  let timerToast;
+  function mostrarToast(texto, sucesso = true) {
+    el.toast.innerHTML = `${icone(sucesso ? 'check' : 'alerta', 18)}<span>${escaparHtml(texto)}</span>`;
+    el.toast.classList.add('visivel');
+    clearTimeout(timerToast);
+    timerToast = setTimeout(() => el.toast.classList.remove('visivel'), 2400);
+  }
+
+  /* ---------- Leitura de QR code (só dentro do app) ---------- */
+  // O QR do alvará pode trazer a URL completa (…?alvara=ALV-2026-0418) ou só o número.
+  function termoDoQr(codigo) {
+    const texto = String(codigo || '').trim();
+    try {
+      const url = new URL(texto);
+      return url.searchParams.get('alvara') || url.searchParams.get('cnpj') || '';
+    } catch (e) {
+      return texto;
+    }
+  }
+
+  async function escanear() {
+    if (!window._SASI_ || estado.consultando) return;
+    limparErroCampo();
+    const r = await window._SASI_.scan();
+    if (r.error) {
+      mostrarErroCampo('Não foi possível ler o QR code. Tente de novo ou digite o número.');
+      return;
+    }
+    const termo = termoDoQr(r.code);
+    if (!termo) {
+      mostrarErroCampo('Este QR code não é de um alvará sanitário. Digite o número impresso no alvará.');
+      return;
+    }
+    el.campo.value = /[a-z]/i.test(termo) ? termo.toUpperCase() : mascararCnpjDigitando(termo);
+    executarConsulta(el.campo.value);
+  }
+
+  /* ---------- Modo: app SASI × navegador comum ---------- */
+  function aplicarModo() {
+    const noApp = !!window._SASI_;
+    el.faixaTopo.hidden = noApp;
+    el.botaoEscanear.hidden = !noApp;
+    el.textoInicial.textContent = noApp
+      ? 'Digite o número impresso no alvará, o CNPJ do estabelecimento, ou escaneie o QR code.'
+      : 'Digite o número impresso no alvará ou o CNPJ do estabelecimento.';
+  }
+
+  /* ---------- Eventos ---------- */
+  el.form.addEventListener('submit', e => {
+    e.preventDefault();
+    executarConsulta(el.campo.value);
+  });
+
+  el.campo.addEventListener('input', () => {
+    const v = el.campo.value;
+    // Só números (ou pontuação de CNPJ): aplica máscara
+    if (v && !/[a-z]/i.test(v)) el.campo.value = mascararCnpjDigitando(v);
+    if (!el.msgCampo.hidden) limparErroCampo();
+  });
+
+  el.botaoEscanear.addEventListener('click', escanear);
+
+  el.resultado.addEventListener('click', e => {
+    const botao = e.target.closest('[data-acao]');
+    if (!botao) return;
+    const acao = botao.dataset.acao;
+    if (acao === 'nova') novaConsulta();
+    if (acao === 'copiar') copiarLink();
+    if (acao === 'tentar') executarConsulta(estado.ultimoTermo);
+  });
+
+  /* ---------- Inicialização ---------- */
+  function iniciar() {
+    el.botaoEscanear.innerHTML = `${icone('escanear')}<span>Escanear QR code</span>`;
+    definirBotaoConsultar(false);
+    aplicarModo();
+
+    const params = new URLSearchParams(location.search);
+    const alvara = params.get('alvara');
+    const cnpj = params.get('cnpj');
+    if (alvara || cnpj) {
+      el.campo.value = alvara ? alvara.trim().toUpperCase() : mascararCnpjDigitando(cnpj);
+      executarConsulta(el.campo.value, { moverFoco: true });
+    }
+  }
+  iniciar();
+</script>
+
+<!-- ======================================================================
+     DEMO · remover em produção junto com o bloco <div class="demo">
+     ====================================================================== -->
+<script>
+  (function () {
+    const painel = document.getElementById('painelDemo');
+    if (!painel) return;
+
+    painel.querySelectorAll('[data-exemplo]').forEach(botao => {
+      botao.addEventListener('click', () => {
+        const v = botao.dataset.exemplo;
+        el.campo.value = /^\d+$/.test(v) ? mascararCnpjDigitando(v) : v;
+        estado.idConsulta++; estado.consultando = false;
+        executarConsulta(el.campo.value);
+      });
+    });
+
+    document.getElementById('demoErro').addEventListener('click', () => {
+      simularErroNaProxima = true;
+      if (!el.campo.value.trim()) el.campo.value = 'ALV-2026-0418';
+      estado.idConsulta++; estado.consultando = false;
+      executarConsulta(el.campo.value);
+    });
+
+    // Simula a ponte do app SASI: esconde a faixa do topo e mostra "Escanear QR code".
+    const botaoApp = document.getElementById('demoApp');
+    let shimInstalado = false;
+    botaoApp.addEventListener('click', () => {
+      if (!shimInstalado) {
+        window._SASI_ = {
+          scan: () => new Promise(resolve => setTimeout(() =>
+            resolve({ error: false, code: 'https://visa.exemplo.gov.br/consultar-alvara?alvara=ALV-2025-1377' }), 700))
+        };
+        botaoApp.textContent = 'Ver como navegador comum';
+      } else {
+        delete window._SASI_;
+        botaoApp.textContent = 'Ver como dentro do app SASI';
+      }
+      shimInstalado = !shimInstalado;
+      aplicarModo();
+    });
+
+    document.getElementById('demoUrl').addEventListener('click', () => {
+      location.href = urlDaConsulta('alvara', 'ALV-2026-0418');
+    });
+  })();
+</script>
+</body>
+</html>
